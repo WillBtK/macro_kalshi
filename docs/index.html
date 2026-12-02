@@ -329,14 +329,21 @@
     m=c.match(/-(\d{4})$/);if(m)return{label:`${+m[1]}`,key:+m[1]*12,annual:true};
     m=c.match(/-(\d{2})$/);if(m){const y=2000+ +m[1];return{label:`${y}`,key:y*12,annual:true};}
     return{label:c.replace(/^KX/,""),key:-1,annual:false};}
-  // "expired" = the contract's nominal period has already resolved. Uses real
-  // today (not expiry_date, which the pipeline records unreliably for open
-  // contracts): a monthly contract expires once its target month is past; an
-  // annual contract once its target year is past.
+  // "expired" = the contract has actually resolved.
   const _now=new Date(), NOW_MK=_now.getUTCFullYear()*12+_now.getUTCMonth(), NOW_Y=_now.getUTCFullYear();
+  const TODAY_UTC=Date.UTC(_now.getUTCFullYear(),_now.getUTCMonth(),_now.getUTCDate());
   // key<0 = ticker we couldn't place in time (e.g. a malformed legacy contract);
   // treat as expired so it's hidden unless "include expired" is ticked.
-  function isExpired(c){const m=cmeta(c);if(m.key<0)return true;return m.annual?(m.key/12<NOW_Y):(m.key<NOW_MK);}
+  // Prefer the TRUE stored expiry (contract_expiry, from Kalshi's own close_time)
+  // when known: many release series (CPI, PCE, payrolls, unemployment...) are
+  // labelled by their DATA month but don't resolve until partway through the
+  // FOLLOWING month, so the label-month heuristic alone marks them expired
+  // days-to-weeks early. Only fall back to it when no real expiry is on record
+  // yet (e.g. a brand-new contract Kalshi hasn't closed once).
+  function isExpired(c,o){
+    if(o&&o.expiry){const exp=parseD(o.expiry);if(!isNaN(exp))return exp<TODAY_UTC;}
+    const m=cmeta(c);if(m.key<0)return true;return m.annual?(m.key/12<NOW_Y):(m.key<NOW_MK);
+  }
   const pretty=c=>cmeta(c).label;
   function contractDate(c){const k=cmeta(c).key;if(k<0)return null;return Date.UTC(Math.floor(k/12),k%12,15);}
   const parseD=s=>{const[y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d);};
@@ -437,7 +444,7 @@
   }
   function contractsSorted(d){return Object.keys(d.byContract).sort((a,b)=>cmeta(b).key-cmeta(a).key||(d.byContract[b].expiry||"").localeCompare(d.byContract[a].expiry||""));}
   function defaultContract(d){const l=contractsSorted(d);
-    return l.find(c=>!isExpired(c)&&d.byContract[c].t.length>=5)||l.find(c=>!isExpired(c))||l.find(c=>d.byContract[c].t.length>=5)||l[0];}
+    return l.find(c=>!isExpired(c,d.byContract[c])&&d.byContract[c].t.length>=5)||l.find(c=>!isExpired(c,d.byContract[c]))||l.find(c=>d.byContract[c].t.length>=5)||l[0];}
   // contract in d whose target date is closest to refMs (for aligning joint conditions)
   function contractClosestTo(d,refMs){
     let best=null,bd=Infinity;
@@ -519,8 +526,9 @@
   // nearest the contract's close (recent expiries only, ~2 years). Matches by
   // release date, so it's agnostic to how each series labels its months.
   function settleValue(d,contract){
-    if(!isExpired(contract))return null;
-    const o=d.byContract[contract]; if(!o||!o.expiry)return null;
+    const o=d.byContract[contract];
+    if(!isExpired(contract,o))return null;
+    if(!o||!o.expiry)return null;
     const exp=parseD(o.expiry); if((+_now)-exp>760*DAY)return null;
     let best=null,bd=Infinity;
     for(const r of (d.firstRel||[])){const key=r.rel!=null?r.rel:r.t;const dd=Math.abs(key-exp);if(dd<bd){bd=dd;best=r;}}
@@ -763,7 +771,7 @@
           if(ok&&o[measure][i]!=null){xs.push(o.t[i]);ys.push(o[measure][i]);
             items.push({breadth:o.breadth?o.breadth[i]:null,spread:o.spread?o.spread[i]:null,vol:o.vol[i]});}}
         if(xs.length<2)return;
-        const isEmph=c===emph,exp=isExpired(c);
+        const isEmph=c===emph,exp=isExpired(c,o);
         const color=isEmph?cssv("--s2"):`rgba(138,147,160,${exp?0.28:0.5})`;
         traces.push({type:"scatter",mode:"lines",x:xs,y:ys,line:{color,width:isEmph?2.4:1},connectgaps:false,
           hovertemplate:`${pretty(c)}<br>%{x|%b %e, %Y}: %{y:.2f}${uUnit}<extra></extra>`});
@@ -1014,9 +1022,9 @@
     // rows to show (respecting the expired filter) + a shared sparkline time axis
     const rows=[]; let t0=Infinity,t1=-Infinity, nexp=0;
     for(const k of sel){const d=state.data[k];if(!d)continue;
-      for(const c of contractsSorted(d)){const exp=isExpired(c);
+      for(const c of contractsSorted(d)){const o=d.byContract[c],exp=isExpired(c,o);
         if(exp&&!state.dataShowExpired){nexp++;continue;}
-        const o=d.byContract[c]; rows.push({k,c,o,exp});
+        rows.push({k,c,o,exp});
         if(o.t[0]<t0)t0=o.t[0]; if(o.t[o.t.length-1]>t1)t1=o.t[o.t.length-1];}}
     let html=`<table class="data"><thead><tr><th class="l">Series</th><th class="l">Contract</th><th class="l">Trajectory (mean)</th>`+
       cols.map(([,l])=>`<th>${l}</th>`).join("")+`<th>Obs</th><th>Status</th></tr></thead><tbody>`;
@@ -1037,7 +1045,7 @@
     const head=["series","contract","date","expiry",...cols.map(([,l])=>l.toLowerCase().replace(/[^a-z]/g,""))];
     const lines=[head.join(",")];
     for(const k of sel){const d=state.data[k];if(!d)continue;
-      for(const c of contractsSorted(d)){if(isExpired(c)&&!state.dataShowExpired)continue;const o=d.byContract[c];
+      for(const c of contractsSorted(d)){if(isExpired(c,d.byContract[c])&&!state.dataShowExpired)continue;const o=d.byContract[c];
         for(let i=0;i<o.ds.length;i++){
           const row=[k,c,o.ds[i],o.expiry||""];
           for(const[key]of cols)row.push(key==="vol"?(o.vol[i]==null?"":o.vol[i]):(o[key][i]==null?"":o[key][i]));
@@ -1258,14 +1266,14 @@
         return;}}
     fillContractSelect(k);
     const d=state.data[k];
-    if(!state.contract||!d.byContract[state.contract]||(isExpired(state.contract)&&!state.tsShowExpired))state.contract=defaultContract(d);
+    if(!state.contract||!d.byContract[state.contract]||(isExpired(state.contract,d.byContract[state.contract])&&!state.tsShowExpired))state.contract=defaultContract(d);
     $("contract").value=state.contract;state.di=d.byContract[state.contract].t.length-1;
     $("status").style.display="none";await showTab();
   }
   function fillContractSelect(k){
     const d=state.data[k],sel=$("contract");sel.innerHTML="";
     for(const c of contractsSorted(d)){
-      const exp=isExpired(c); if(exp&&!state.tsShowExpired)continue;
+      const exp=isExpired(c,d.byContract[c]); if(exp&&!state.tsShowExpired)continue;
       const opt=document.createElement("option");opt.value=c;
       opt.textContent=`${pretty(c)}${exp?" (expired)":""}  ·  ${d.byContract[c].t.length} d`;
       if(exp)opt.style.color=cssv("--muted");
@@ -1419,7 +1427,7 @@
       state.lowVol=b.dataset.v;renderTimeLine();});
     $("tsShow").addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;state.show[k]=e.target.checked;renderTimeLine();});
     $("tsExpired").addEventListener("change",e=>{state.tsShowExpired=e.target.checked;fillContractSelect(state.series);
-      if(isExpired(state.contract)&&!state.tsShowExpired){state.contract=defaultContract(state.data[state.series]);state.di=state.data[state.series].byContract[state.contract].t.length-1;}
+      if(isExpired(state.contract,state.data[state.series].byContract[state.contract])&&!state.tsShowExpired){state.contract=defaultContract(state.data[state.series]);state.di=state.data[state.series].byContract[state.contract].t.length-1;}
       $("contract").value=state.contract;
       ensureDist(state.series,state.contract).then(renderTimeAll).catch(err=>{console.error(err);renderTimeAll();});});
     $("dataExpired").addEventListener("change",e=>{state.dataShowExpired=e.target.checked;renderData();});

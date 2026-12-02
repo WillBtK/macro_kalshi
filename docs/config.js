@@ -21,6 +21,8 @@ window.MK_CONFIG = {
       spec: "Resolves to the year-over-year change in headline CPI-U for the labelled release month."},
     core_cpi_releases:         {label: "Core CPI (YoY)",           unit: "%",   axis: "YoY (%)",
       spec: "Resolves to the year-over-year change in core CPI-U (ex food & energy) for the labelled release month."},
+    core_cpi_releases_mom:     {label: "Core CPI (MoM)",           unit: "%",   axis: "MoM (%)",
+      spec: "Resolves to the seasonally-adjusted month-over-month change in core CPI-U (ex food & energy) for the labelled release month."},
     headline_cpi_releases_mom: {label: "Headline CPI (MoM)",       unit: "%",   axis: "MoM (%)",
       spec: "Resolves to the seasonally-adjusted month-over-month change in headline CPI-U for the labelled release month."},
     core_pce_releases_mom:     {label: "Core PCE (MoM)",          unit: "%",   axis: "MoM (%)",

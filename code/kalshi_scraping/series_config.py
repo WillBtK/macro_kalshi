@@ -33,6 +33,14 @@ SERIES = [
          moments="daily_moments_core_cpi_releases.csv",
          dist="daily_distributions_core_cpi_releases.csv",
          fred=dict(id="CPILFESL", units="pc1")),
+    # Core CPI (ex food & energy), month-over-month (KXCPICORE -- distinct from
+    # KXCPICOREYOY above). Strike grid confirmed by audit_strikes.py (0.1pp,
+    # range 0.0-1.0, MATCH -- a MoM range like headline_cpi_releases_mom's).
+    dict(key="core_cpi_releases_mom", ticker="KXCPICORE",
+         trades="trade_level_data_core_cpi_releases_mom.csv",
+         moments="daily_moments_core_cpi_releases_mom.csv",
+         dist="daily_distributions_core_cpi_releases_mom.csv",
+         fred=dict(id="CPILFESL", units="pch")),
     dict(key="headline_cpi_releases_mom", ticker="KXCPI",
          trades="trade_level_data_headline_cpi_releases_mom.csv",
          moments="daily_moments_headline_cpi_releases_mom.csv",
@@ -102,6 +110,7 @@ QUOTE_SERIES = [
     "gdp_quarterly",
     "nonfarm_payrolls",
     "core_pce_releases_mom",
+    "core_cpi_releases_mom",
 ]
 ORDERBOOK_DIR = "data/orderbook_data"                 # raw candlestick CSVs (per series)
 BA_MOMENTS_DIR = "data/daily_bid_ask_moments_data"    # quote-derived moments

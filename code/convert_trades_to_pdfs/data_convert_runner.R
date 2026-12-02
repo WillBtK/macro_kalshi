@@ -34,6 +34,18 @@ extract_distributions(input_file = 'data/trade_level_data/trade_level_data_core_
                       days_before_horizon = 30,
                       moment_adjustment = .1)
 
+# Core CPI MoM (KXCPICORE, distinct from KXCPICOREYOY above). Strike grid
+# confirmed by audit_strikes.py (0.1pp, MATCH).
+tryCatch(
+  extract_distributions(input_file = 'data/trade_level_data/trade_level_data_core_cpi_releases_mom.csv',
+                        output_distributions = 'data/daily_distribution_data/daily_distributions_core_cpi_releases_mom.csv',
+                        output_moments = 'data/daily_moments_data/daily_moments_core_cpi_releases_mom.csv',
+                        output_wide = 'data/daily_distribution_data/wide/daily_distributions_core_cpi_releases_mom.csv',
+                        strike_int = 0.1,
+                        days_before_horizon = 30,
+                        moment_adjustment = .1),
+  error = function(e) message("core_cpi_releases_mom conversion failed: ", conditionMessage(e)))
+
 # CPI MoM headline
 extract_distributions(input_file = 'data/trade_level_data/trade_level_data_headline_cpi_releases_mom.csv',
                       output_distributions = 'data/daily_distribution_data/daily_distributions_headline_cpi_releases_mom.csv',

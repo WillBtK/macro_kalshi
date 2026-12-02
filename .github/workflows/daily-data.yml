@@ -75,10 +75,16 @@ jobs:
         uses: r-lib/actions/setup-r@v2
 
       - name: Install R dependencies
+        # Use the RSPM binary repo setup-r already auto-detected for THIS runner's
+        # actual Ubuntu codename (its RSPM env var) instead of a hardcoded one. A
+        # hardcoded codename goes stale the moment GitHub bumps ubuntu-latest to a
+        # newer release: Posit then serves binaries built against the OLD distro's
+        # ICU, which fail to dyn.load on the new one (e.g. stringi: "libicui18n.so.74
+        # cannot open shared object file") -- broke every nightly run from 2026-11-04
+        # until this fix, after ubuntu-latest moved from noble to a newer release.
         run: |
           install.packages(c("tidyverse", "lubridate", "matrixStats", "collapse", "DescTools"),
-                          repos = c("https://packagemanager.posit.co/cran/__linux__/noble/latest",
-                                   "https://cloud.r-project.org"))
+                          repos = c(Sys.getenv("RSPM"), "https://cloud.r-project.org"))
         shell: Rscript {0}
 
       - name: Run R script to convert to distributions and moments

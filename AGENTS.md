@@ -25,4 +25,5 @@ This project is indexed in Notion, on the page "AI Workbench".
    name the branch in the handover.
 2. In Notion, add one short Session log entry (what changed, what was decided, what comes
    next), update Next step in Projects, and add anything reusable to Reusable assets.
+   Add any new deck, page, note or email to Outputs, with its link.
 3. If Notion is unavailable, put the same notes in `docs/HANDOVER.md` and carry on.

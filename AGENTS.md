@@ -19,6 +19,12 @@ This project is indexed in Notion, on the page "AI Workbench".
 - Never put passwords, API keys, licensed data or privately shared data in Notion or in a
   public repo.
 
+## Charts and pages
+
+Follow Will's own chart and page style by default for every new chart or page, without being asked. The guides are in his private repo WillBtK/Toolkit: `style/chart_spec.md` for charts, which takes precedence, and `style/page_and_chart_design_system.md` for the page around them. If you cannot open that repo, ask Will for the guides.
+
+This repo is public, so do not copy those guides into it. Do not restyle finished work unless Will asks.
+
 ## At the end
 
 1. Commit and push. If the work is finished, open a pull request into `main`. If it is not,

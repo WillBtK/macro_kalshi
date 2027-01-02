@@ -1,35 +1,32 @@
-# Shared context for AI tools
+# Instructions for AI tools
 
-These notes apply to any AI tool working here (Claude Code, ChatGPT, Codex and others).
-This project is indexed in Notion, on the page "AI Workbench".
+These apply to any AI tool working here (Claude Code, ChatGPT, Codex and others).
 
-## At the start
+## Read first
 
-1. Read `README.md`, and `docs/HANDOVER.md` if it exists.
-2. Check for branches with newer work that has not been merged. `main` can be behind.
-3. In Notion, read this project's row in Projects, its latest Session log entries, and
-   Reusable assets.
-4. Before downloading, calculating or building anything, check whether it already exists in
-   this repo, another repo, Supabase or Reusable assets. Say what you will reuse.
+1. The Notion page "Rules for AI tools", under "AI Workbench".
+   It holds the shared rules for starting, working, saving and finishing. Follow it. They are kept
+   there only, so do not copy them here.
+2. `README.md`, and the handover file `docs/HANDOVER.md` if it exists.
 
-## While working
-
-- Save downloads and calculated results somewhere lasting (this repo or Supabase), so that
-  later sessions do not have to rebuild them.
-- Never put passwords, API keys, licensed data or privately shared data in Notion or in a
-  public repo.
+Add a rule to this repo only if it applies to this project alone.
 
 ## Charts and pages
 
-Follow Will's own chart and page style by default for every new chart or page, without being asked. The guides are in his private repo WillBtK/Toolkit: `style/chart_spec.md` for charts, which takes precedence, and `style/page_and_chart_design_system.md` for the page around them. If you cannot open that repo, ask Will for the guides.
+Follow `style/chart_spec.md` and `style/page_and_chart_design_system.md` in the private repo
+WillBtK/Toolkit. If you cannot open it, ask Will for them. This repo is public, so do not copy those
+guides into it.
 
-This repo is public, so do not copy those guides into it. Do not restyle finished work unless Will asks.
+## If you cannot reach Notion
 
-## At the end
+Tell Will, then carry on:
 
-1. Commit and push. If the work is finished, open a pull request into `main`. If it is not,
-   name the branch in the handover.
-2. In Notion, add one short Session log entry (what changed, what was decided, what comes
-   next), update Next step in Projects, and add anything reusable to Reusable assets.
-   Add any new deck, page, note or email to Outputs, with its link.
-3. If Notion is unavailable, put the same notes in `docs/HANDOVER.md` and carry on.
+- Before downloading, calculating or building anything, check this repo and its unmerged branches for
+  work that already exists, and say what you will reuse.
+- Save data and results here or in Supabase.
+- Commit and push, and put what changed, what was decided and what comes next in
+  `docs/HANDOVER.md`.
+
+## Always
+
+Never put passwords, API keys, licensed data or privately shared data in Notion or in a public repo.
